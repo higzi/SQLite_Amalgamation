@@ -1,0 +1,43 @@
+# ЭТАП 1: Бутстрапинг (Установка Python)
+- name: Bootstrap Python
+  hosts: build_server
+  gather_facts: no
+  become: yes
+  tasks:
+    - name: Install Python manually (using raw module)
+      raw: pacman -Sy --noconfirm python
+      changed_when: false 
+
+# ЭТАП 2: Основная настройка
+- name: Install Docker on Arch Linux
+  hosts: build_server
+  become: yes
+  tasks:
+    - name: Update pacman cache and upgrade system
+      pacman:
+        update_cache: yes
+        upgrade: yes
+      register: system_update 
+
+    # Перезагрузка, если ядро обновилось
+    - name: Reboot machine to apply kernel updates
+      reboot:
+        reboot_timeout: 300
+      when: system_update.changed 
+
+    - name: Install Docker
+      pacman:
+        name: docker
+        state: present
+
+    - name: Start and Enable Docker service
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Add vagrant user to docker group
+      user:
+        name: vagrant
+        groups: docker
+        append: yes

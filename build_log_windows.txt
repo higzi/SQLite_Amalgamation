@@ -1,0 +1,10 @@
+MSBuild version 17.14.23+b0019275e for .NET Framework
+
+  1>Checking Build System
+  Building Custom Rule D:/a/sqlite-test-task/sqlite-test-task/CMakeLists.txt
+  sqlite3.c
+D:\a\sqlite-test-task\sqlite-test-task\sqlite3.c(153574,26): warning C4319: '~': zero extending 'const u32' to 'u64' of greater size [D:\a\sqlite-test-task\sqlite-test-task\build\sqlite3.vcxproj]
+  Auto build dll exports
+     Creating library D:/a/sqlite-test-task/sqlite-test-task/build/Release/sqlite3.lib and object D:/a/sqlite-test-task/sqlite-test-task/build/Release/sqlite3.exp
+  sqlite3.vcxproj -> D:\a\sqlite-test-task\sqlite-test-task\build\Release\sqlite3.dll
+  Building Custom Rule D:/a/sqlite-test-task/sqlite-test-task/CMakeLists.txt

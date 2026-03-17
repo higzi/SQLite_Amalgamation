@@ -1,0 +1,69 @@
+- name: Build SQLite on Arch VM
+  hosts: build_server
+  vars:
+    project_dir: "/home/vagrant/sqlite_project"
+    local_src: "../" 
+  
+  tasks:
+    # 1. Подготовка (ставим софт через pacman)
+    - name: Install Build Tools (base-devel, cmake, git)
+      become: yes
+      pacman:
+        name:
+          - base-devel
+          - cmake
+          - git
+        state: present
+
+    - name: Create project directory
+      file:
+        path: "{{ project_dir }}"
+        state: directory
+
+    # 2. Копирование файлов
+    - name: Copy source files to VM
+      copy:
+        src: "{{ local_src }}/{{ item }}"
+        dest: "{{ project_dir }}/"
+      loop:
+        - sqlite3.c
+        - sqlite3.h
+        - CMakeLists.txt
+        - Dockerfile
+
+    # 3. Сборка .so (в самой VM)
+    - name: Create build directory
+      file:
+        path: "{{ project_dir }}/build_vm"
+        state: directory
+
+    - name: Run CMake
+      command: cmake -DCMAKE_BUILD_TYPE=Release ..
+      args:
+        chdir: "{{ project_dir }}/build_vm"
+
+    - name: Build Library
+      command: cmake --build . --clean-first
+      args:
+        chdir: "{{ project_dir }}/build_vm"
+      register: build_output
+
+    - name: Save build log
+      copy:
+        content: "{{ build_output.stdout }}"
+        dest: "{{ project_dir }}/build_log_vm.txt"
+
+    # 4. Сборка Docker-образа (внутри VM)
+    - name: Build Docker image
+      shell: docker build -t sqlite-builder-arch .
+      args:
+        chdir: "{{ project_dir }}"
+      become: yes
+      become_user: vagrant
+
+    # 5. Забираем лог
+    - name: Fetch log to host
+      fetch:
+        src: "{{ project_dir }}/build_log_vm.txt"
+        dest: "../build_log_from_vm.txt"
+        flat: yes
